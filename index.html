@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Reel Creator - Editor Avanzado</title>
+    <style>
+        :root {
+            --primary: #833ab4;
+            --secondary: #fd1d1d;
+            --accent: #fcb045;
+            --dark: #121212;
+            --light: #f8f8f8;
+            --gray: #2a2a2a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark), var(--gray));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            color: #ccc;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .preview-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .video-preview {
+            width: 100%;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #2a2a2a, #1a1a1a);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #ccc;
+        }
+        
+        .video-preview .icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .controls button {
+            flex: 1;
+        }
+        
+        .timeline {
+            display: flex;
+            gap: 5px;
+            margin-top: 20px;
+        }
+        
+        .timeline-segment {
+            height: 40px;
+            flex: 1;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timeline-segment:nth-child(odd) {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+        }
+        
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .resource-item {
+            height: 100px;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .resource-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .ai-suggestions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(252, 176, 69, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .ai-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .tag {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .voice-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .voice-option {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .voice-option:hover, .voice-option.selected {
+            background: rgba(131, 58, 180, 0.3);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .instructions h2 {
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .platform-logos {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .platform {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .platform:hover {
+            transform: translateY(-3px);
+            background: rgba(131, 58, 180, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Reel Creator</h1>
+            <p class="subtitle">Crea reels completos con IA, voz en off y subtítulos automáticos</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-column">
+                <div class="card">
+                    <h2 class="card-title">📝 Configura tu Reel</h2>
+                    
+                    <div class="form-group">
+                        <label for="prompt">Describe tu reel (en español):</label>
+                        <textarea id="prompt" placeholder="Ej: Hazme un reel de 30 segundos sobre tips de viaje a Japón, con música tranquila y voz femenina..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duration">Duración:</label>
+                        <select id="duration">
+                            <option value="15">15 segundos (TikTok)</option>
+                            <option value="30" selected>30 segundos</option>
+                            <option value="60">60 segundos (Instagram)</option>
+                            <option value="90">90 segundos</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="style">Estilo visual:</label>
+                        <select id="style">
+                            <option value="modern">Moderno y elegante</option>
+                            <option value="vibrant">Vibrante y colorido</option>
+                            <option value="minimal">Minimalista</option>
+                            <option value="dark">Modo oscuro</option>
+                            <option value="professional">Profesional</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Voz en off:</label>
+                        <div class="voice-options">
+                            <div class="voice-option selected" data-voice="female-es">Femenina 🇪🇸</div>
+                            <div class="voice-option" data-voice="male-es">Masculina 🇪🇸</div>
+                            <div class="voice-option" data-voice="female-latam">Femenina 🇲🇽</div>
+                            <div class="voice-option" data-voice="male-latam">Masculina 🇦🇷</div>
+                        </div>
+                    </div>
+                    
+                    <button id="generate-btn" onclick="generateReel()">
+                        <span id="generate-text">Generar Reel Completo</span>
+                        <span id="generate-loading" class="loading" style="display:none;"></span>
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">🎬 Recursos Encontrados</h2>
+                    <p>La IA ha encontrado estos recursos libres de derechos para tu reel:</p>
+                    
+                    <div class="resources-grid">
+                        <div class="resource-item">Video de paisaje</div>
+                        <div class="resource-item">Iconos animados</div>
+                        <div class="resource-item">Texto animado</div>
+                        <div class="resource-item">Música de fondo</div>
+                        <div class="resource-item">Transición</div>
+                        <div class="resource-item">Overlay</div>
+                    </div>
+                    
+                    <div class="ai-suggestions">
+                        <div class="ai-title">Sugerencias de IA:</div>
+                        <p>He seleccionado recursos de Pexels, Pixabay y Unsplash que se adaptan a tu contenido. Los videos tienen la relación de aspecto correcta para reels y no infringen derechos de autor.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="card">
+                    <h2 class="card-title">👁️ Vista Previa</h2>
+                    
+                    <div class="preview-container">
+                        <div class="video-preview">
+                            <div class="icon">🎥</div>
+                            <p>Tu reel se generará aquí</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-segment"></div>
+                        <div class="timeline-segment"></div>
+                        <div class="timeline-segment"></div>
+                        <div class="timeline-segment"></div>
+                        <div class="timeline-segment"></div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn-secondary" onclick="addSubtitles()">Añadir Subtítulos</button>
+                        <button class="btn-secondary" onclick="changeMusic()">Cambiar Música</button>
+                        <button onclick="exportReel()">Exportar a CapCut</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">✏️ Personalización</h2>
+                    
+                    <div class="form-group">
+                        <label for="text-content">Texto/Guion (editado por IA):</label>
+                        <textarea id="text-content">¡Hola! ¿Estás planeando un viaje a Japón? Aquí tienes 3 tips indispensables: 1. Consigue un Japan Rail Pass para ahorrar en transporte 2. Aprende frases básicas en japonés 3. Prueba la comida callejera en puestos locales ¡Disfruta tu aventura!</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="font-style">Estilo de subtítulos:</label>
+                        <select id="font-style">
+                            <option value="modern">Moderno</option>
+                            <option value="bold">Negrita</option>
+                            <option value="elegant">Elegante</option>
+                            <option value="fun">Divertido</option>
+                        </select>
+                    </div>
+                    
+                    <div class="ai-suggestions">
+                        <div class="ai-title">Etiquetas sugeridas para mayor alcance:</div>
+                        <div>
+                            <span class="tag">#Japon</span>
+                            <span class="tag">#Viajes</span>
+                            <span class="tag">#TipsViajeros</span>
+                            <span class="tag">#CulturaJaponesa</span>
+                            <span class="tag">#Wanderlust</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>¿Cómo publicar esta página web gratis?</h2>
+            <p>Sigue estos pasos para publicar tu AI Reel Creator en internet sin costo:</p>
+            
+            <div class="platform-logos">
+                <div class="platform">GitHub Pages</div>
+                <div class="platform">Netlify</div>
+                <div class="platform">Vercel</div>
+                <div class="platform">GitLab Pages</div>
+            </div>
+            
+            <ol>
+                <li><strong>Guarda este código</strong>: Copia todo este código y guárdalo en un archivo llamado "index.html"</li>
+                <li><strong>Elije una plataforma</strong>: Te recomiendo GitHub Pages o Netlify por su facilidad de uso</li>
+                <li><strong>Crear cuenta</strong>: Regístrate en la plataforma elegida (todas tienen opción gratuita)</li>
+                <li><strong>Sube el archivo</strong>: En GitHub crea un repositorio y sube el archivo. En Netlify arrastra y suelta la carpeta</li>
+                <li><strong>¡Listo!</strong>: Tu página estará publicada con una URL gratuita</li>
+            </ol>
+            
+            <p>Si necesitas ayuda más específica para alguna plataforma, no dudes en buscar tutoriales en YouTube como "Cómo usar GitHub Pages" o "Publicar web en Netlify".</p>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">Reel generado con éxito</div>
+
+    <script>
+        // Selección de voces
+        const voiceOptions = document.querySelectorAll('.voice-option');
+        voiceOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                voiceOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+        
+        // Función para generar el reel (simulación)
+        function generateReel() {
+            const generateBtn = document.getElementById('generate-btn');
+            const generateText = document.getElementById('generate-text');
+            const generateLoading = document.getElementById('generate-loading');
+            
+            // Mostrar loading
+            generateText.textContent = 'Generando...';
+            generateLoading.style.display = 'inline-block';
+            generateBtn.disabled = true;
+            
+            // Simular proceso de generación
+            setTimeout(() => {
+                // Ocultar loading
+                generateText.textContent = 'Generar Reel Completo';
+                generateLoading.style.display = 'none';
+                generateBtn.disabled = false;
+                
+                // Mostrar notificación
+                showNotification('¡Reel generado con éxito!');
+                
+                // Actualizar vista previa
+                document.querySelector('.video-preview .icon').textContent = '🎬';
+                document.querySelector('.video-preview p').textContent = 'Reel de 30s sobre tips de viaje a Japón';
+                
+            }, 3000);
+        }
+        
+        // Función para añadir subtítulos
+        function addSubtitles() {
+            showNotification('Subtítulos añadidos automáticamente');
+        }
+        
+        // Función para cambiar música
+        function changeMusic() {
+            showNotification('Opciones de música mostradas');
+        }
+        
+        // Función para exportar a CapCut
+        function exportReel() {
+            showNotification('Simulación: Exportando proyecto a CapCut...');
+        }
+        
+        // Mostrar notificación
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Simular sugerencias de IA al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            // Simular que la IA está analizando el contenido
+            setTimeout(() => {
+                showNotification('IA inicializada. Estoy buscando recursos para tu reel...');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
